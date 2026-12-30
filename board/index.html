@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Vision board 2027</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0C1F4D;color:#fff;font:500 18px/1.4 system-ui,sans-serif;text-align:center;padding:24px}main{width:min(360px,100%);display:grid;gap:18px}b{font:400 64px/1 Georgia,serif}p{margin:0}form{display:none;gap:12px}input,button{height:52px;border-radius:26px;border:0;font:inherit;padding:0 20px;text-align:center;width:100%}button{background:#FFC93C;color:#0C1F4D;font-weight:700;cursor:pointer}i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}i::after{content:"";display:block;height:100%;width:var(--w,4%);background:#FFC93C;border-radius:3px;transition:width .2s}</style></head>
+<body><main><b>J &amp; G</b><i id="bar"></i><p id="m" role="status">Opening…</p><form id="f"><input id="k" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Key" placeholder="Key"><button>Open</button></form></main>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),ST='jg:'+location.pathname;
+const say=t=>$('m').textContent=t,ask=t=>{say(t);$('bar').style.display='none';$('f').style.display='grid';$('k').focus()};
+async function get(){const r=await fetch('data.bin');if(!r.ok)throw Error('net');const n=+r.headers.get('content-length')||0,d=r.body.getReader(),c=[];let g=0;for(;;){const{done,value}=await d.read();if(done)break;c.push(value);g+=value.length;if(n)$('bar').style.setProperty('--w',Math.min(100,g/n*100)+'%')}return new Uint8Array(await new Blob(c).arrayBuffer())}
+let data;
+async function open_(k){$('f').style.display='none';$('bar').style.display='';say('Opening…');try{data=data||await get()}catch{ask('Could not download. Check the internet and try again.');return}
+ let z;try{const e=new TextEncoder,b=await crypto.subtle.importKey('raw',e.encode(k),'PBKDF2',false,['deriveKey']),key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:data.slice(0,16),iterations:310000},b,{name:'AES-GCM',length:256},false,['decrypt']);z=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(16,28)},key,data.slice(28))}catch{try{localStorage.removeItem(ST)}catch{}ask('That key does not open it.');return}
+ try{localStorage.setItem(ST,k)}catch{}
+ const h=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();history.replaceState(null,'',location.pathname);document.open();document.write(h);document.close()}
+$('f').onsubmit=e=>{e.preventDefault();const k=$('k').value.trim().toLowerCase();if(k)open_(k)};
+let k=location.hash.slice(1).toLowerCase();if(!k)try{k=localStorage.getItem(ST)||''}catch{}k?open_(k):ask('This page is private. Paste the key.');
+})();
+</script></body></html>
