@@ -11,8 +11,8 @@ let data;
 async function open_(k){$('f').style.display='none';$('bar').style.display='';say('Opening…');try{data=data||await get()}catch{ask('Could not download. Check the internet and try again.');return}
  let z;try{const e=new TextEncoder,b=await crypto.subtle.importKey('raw',e.encode(k),'PBKDF2',false,['deriveKey']),key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:data.slice(0,16),iterations:310000},b,{name:'AES-GCM',length:256},false,['decrypt']);z=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(16,28)},key,data.slice(28))}catch{try{localStorage.removeItem(ST)}catch{}ask('That key does not open it.');return}
  try{localStorage.setItem(ST,k)}catch{}
- const h=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();history.replaceState(null,'',location.pathname);document.open();document.write(h);document.close()}
+ const h=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();history.replaceState(null,'',location.pathname+(/\/board\//.test(location.pathname)?'#'+k:''));document.open();document.write(h);document.close()}
 $('f').onsubmit=e=>{e.preventDefault();const k=$('k').value.trim().toLowerCase();if(k)open_(k)};
-let k=location.hash.slice(1).toLowerCase();if(!k)try{k=localStorage.getItem(ST)||''}catch{}k?open_(k):ask('This page is private. Paste the key.');
+let k=location.hash.slice(1).toLowerCase();if(!k)try{k=localStorage.getItem(ST)||''}catch{}k?open_(k):ask('Open the full link, with everything after the #. Or paste that last part here.');
 })();
 </script></body></html>
